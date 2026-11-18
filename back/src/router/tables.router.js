@@ -21,6 +21,9 @@ tablesRouter.get("/:id", (req, res) => {
 // POST /api/tables
 tablesRouter.post("/", validateCreateTable, (req, res) => {
   const result = tableService.create(req.body);
+  if (result.error) {
+    return res.status(result.status).json({ message: result.error });
+  }
   res.status(result.status).json(result.data);
 });
 

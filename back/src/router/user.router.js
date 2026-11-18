@@ -29,8 +29,11 @@ userRouter.get("/:id", (req, res) => {
 
 // POST /api/users
 userRouter.post("/", (req, res) => {
-  const newUser = userService.create(req.body);
-  res.status(201).json(newUser);
+  const result = userService.create(req.body);
+  if (result.error) {
+    return res.status(result.status).json({ error: result.error });
+  }
+  res.status(result.status).json(result.data);
 });
 
 // DELETE /api/users/:id

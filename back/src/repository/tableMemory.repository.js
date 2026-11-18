@@ -66,6 +66,14 @@ class TableRepository {
     return this.mapRow(row);
   }
 
+  getByNumber(number) {
+    if (!number) return null;
+    const row = db
+      .prepare("SELECT * FROM tables WHERE LOWER(number) = LOWER(?)")
+      .get(String(number).trim());
+    return this.mapRow(row);
+  }
+
   // Utilisé par l'algorithme : tables actives triées par capacité croissante (directement en SQL)
   getEligibleTables(minCapacity) {
     const rows = db

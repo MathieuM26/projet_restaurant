@@ -10,10 +10,12 @@ class TableService {
   }
 
   create(tableData) {
-    const { number, capacity } = tableData;
-    if (!number || !capacity) {
-      return { status: 400, error: "Numéro et capacité requis." };
+    // Vérifie si une table porte déjà ce nom (évite les doublons)
+    const tableExist = tableRepository.getByNumber(tableData.number);
+    if (tableExist) {
+      return { status: 409, error: "Une table avec ce nom existe déjà." };
     }
+
     const created = tableRepository.create(tableData);
     return { status: 201, data: created };
   }
