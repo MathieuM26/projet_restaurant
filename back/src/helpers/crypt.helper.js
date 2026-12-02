@@ -9,15 +9,19 @@ export function hashPassword(password) {
 
 // Compare un mot de passe en clair avec son empreinte "salt:hash" de manière sécurisée
 export function comparePassword(password, hashedPassword) {
-  if (!password || !hashedPassword || !hashedPassword.includes(":")) {
-    return false;
-  }
-  const [salt, pwd] = hashedPassword.split(":");
-  const pwdBuffer = Buffer.from(pwd, "hex");
-  const comparedPassword = scryptSync(String(password), salt, 64);
+  try {
+    if (!password || !hashedPassword || !hashedPassword.includes(":")) {
+      return false;
+    }
+    const [salt, pwd] = hashedPassword.split(":");
+    const pwdBuffer = Buffer.from(pwd, "hex");
+    const comparedPassword = scryptSync(String(password), salt, 64);
 
-  if (pwdBuffer.length !== comparedPassword.length) {
+    if (pwdBuffer.length !== comparedPassword.length) {
+      return false;
+    }
+    return timingSafeEqual(pwdBuffer, comparedPassword);
+  } catch {
     return false;
   }
-  return timingSafeEqual(pwdBuffer, comparedPassword);
 }
