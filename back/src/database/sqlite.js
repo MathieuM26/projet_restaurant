@@ -29,6 +29,7 @@ db.exec(`
     id TEXT PRIMARY KEY,
     name TEXT NOT NULL,
     email TEXT UNIQUE NOT NULL,
+    password TEXT NOT NULL DEFAULT '',
     role TEXT NOT NULL DEFAULT 'Staff',
     active INTEGER NOT NULL DEFAULT 1
   );
@@ -47,5 +48,11 @@ db.exec(`
     status TEXT NOT NULL DEFAULT 'Confirmed'
   );
 `);
+
+// Migration automatique : ajoute la colonne "password" si la base SQLite existait déjà avant cette mise à jour
+const userColumns = db.prepare("PRAGMA table_info(users)").all();
+if (!userColumns.some(col => col.name === "password")) {
+  db.exec("ALTER TABLE users ADD COLUMN password TEXT NOT NULL DEFAULT '';");
+}
 
 export default db;

@@ -1,11 +1,19 @@
 import userRepository from "../repository/userMemory.repository.js";
+import { comparePassword, hashPassword } from "../helpers/crypt.helper.js";
 
 class UserService {
-  authenticate(email) {
-    const user = userRepository.getByEmail(email);
+  authenticate(email, password) {
+    const user = userRepository.getByEmail(email, { includePassword: true });
     if (!user || !user.active) {
-      return { status: 401, error: "Identifiant invalide ou compte inactif." };
+      return { status: 401, error: "Email ou mot de passe incorrect." };
     }
+
+    // Comparaison sécurisée du mot de passe en clair avec le hash stocké dans SQLite
+    const isPasswordValid = comparePassword(password, user.password);
+    if (!isPasswordValid) {
+      return { status: 401, error: "Email ou mot de passe incorrect." };
+    }
+
     return {
       status: 200,
       data: {
@@ -32,7 +40,12 @@ class UserService {
       return { status: 409, error: "Un utilisateur avec cet email existe déjà." };
     }
 
-    const newUser = userRepository.create(userData);
+    // Hachage du mot de passe AVANT l'enregistrement en base de données SQLite
+    const hashedPassword = hashPassword(userData.password);
+    const newUser = userRepository.create({
+      ...userData,
+      password: hashedPassword
+    });
     return { status: 201, data: newUser };
   }
 

@@ -4,8 +4,9 @@ Projet académique réalisé dans le cadre du **Bachelier en Informatique**.
 
 Application web full-stack de gestion et de réservation de tables pour un restaurant :
 * **Front-end :** **React 18** (Vite + Tailwind CSS) structuré en composants réutilisables.
-* **Back-end :** **Node.js / Express** en **architecture 3-tiers (`Router` $\rightarrow$ `Service` $\rightarrow$ `Repository`)**.
+* **Back-end :** **Node.js / Express** en **architecture 3-tiers (`Router` + `Validation` $\rightarrow$ `Service` $\rightarrow$ `Repository`)**.
 * **Base de données SQL :** **SQLite** (`back/data/restaurant.sqlite`) avec schéma relationnel et requêtes SQL préparées.
+* **Sécurité :** Validation des entrées avec **`class-validator`** et hachage des mots de passe avec le module natif **`crypto`** (`scryptSync` + sel aléatoire + `timingSafeEqual`).
 * **Emails transactionnels :** Intégration de l'API **Brevo** (`mail.service.js`) avec aperçu Webmail intégré.
 
 ---
@@ -44,12 +45,14 @@ Le service [`back/src/services/mail.service.js`](back/src/services/mail.service.
 
 ## 👥 Comptes de Démonstration (Espace Restaurateur)
 
-| Nom | Email | Rôle | Permissions |
-|---|---|---|---|
-| **Mathieu Moerman** | `mathieu.moerman@restaurant.be` | **Admin** | Accès complet (planning, modification, ajout et suppression de tables) |
-| **Sarah Vasseur** | `sarah.vasseur@restaurant.be` | **Staff** | Gestion du planning et modifications (plan de salle en lecture seule) |
-| **Julien Mercier** | `julien.mercier@restaurant.be` | **Staff** | Consultation et modifications |
-| **Émilie Leclerc** | `emilie.leclerc@restaurant.be` | **Staff** | Consultation et modifications |
+Les mots de passe sont stockés **hachés** (`salt:hash`) dans SQLite grâce à `back/src/helpers/crypt.helper.js` :
+
+| Nom | Email | Mot de passe (Démo) | Rôle | Permissions |
+|---|---|---|---|---|
+| **Mathieu Moerman** | `mathieu.moerman@restaurant.be` | `admin123` | **Admin** | Accès complet (planning, modification, ajout et suppression de tables) |
+| **Sarah Vasseur** | `sarah.vasseur@restaurant.be` | `staff123` | **Staff** | Gestion du planning et modifications (plan de salle en lecture seule) |
+| **Julien Mercier** | `julien.mercier@restaurant.be` | `staff123` | **Staff** | Consultation et modifications |
+| **Émilie Leclerc** | `emilie.leclerc@restaurant.be` | `staff123` | **Staff** | Consultation et modifications |
 
 ---
 
@@ -67,11 +70,16 @@ projet_restaurant/
 │       ├── index.js                       # Point d'entrée Express
 │       ├── database/
 │       │   └── sqlite.js                  # Connexion SQLite & création des tables SQL
-│       ├── router/                        # Couche HTTP (Routes Express)
+│       ├── helpers/
+│       │   └── crypt.helper.js            # Hachage & vérification de mots de passe (crypto/scrypt)
+│       ├── router/                        # Couche HTTP & Validation (class-validator)
 │       │   ├── reservation.router.js
+│       │   ├── reservation.validation.js
 │       │   ├── tables.router.js
-│       │   └── user.router.js
-│       ├── services/                      # Couche Métier (Validations, orchestration, Brevo)
+│       │   ├── tables.validation.js
+│       │   ├── user.router.js
+│       │   └── user.validation.js
+│       ├── services/                      # Couche Métier (Orchestration, Brevo, Auth)
 │       │   ├── mail.service.js
 │       │   ├── reservation.service.js
 │       │   ├── table.service.js

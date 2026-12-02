@@ -1,12 +1,12 @@
 import { Router } from "express";
 import userService from "../services/user.service.js";
-import { validateLogin } from "./user.validation.js";
+import { validateCreateUser, validateLogin } from "./user.validation.js";
 
 const userRouter = Router();
 
 // POST /api/users/login
 userRouter.post("/login", validateLogin, (req, res) => {
-  const result = userService.authenticate(req.body.email);
+  const result = userService.authenticate(req.body.email, req.body.password);
   if (result.error) {
     return res.status(result.status).json({ error: result.error });
   }
@@ -28,7 +28,7 @@ userRouter.get("/:id", (req, res) => {
 });
 
 // POST /api/users
-userRouter.post("/", (req, res) => {
+userRouter.post("/", validateCreateUser, (req, res) => {
   const result = userService.create(req.body);
   if (result.error) {
     return res.status(result.status).json({ error: result.error });

@@ -4,11 +4,13 @@ import { API_URL } from "../constants.js";
 export default function LoginModal({ isOpen, onClose, onLoginSuccess }) {
   const [users, setUsers] = useState([]);
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
     if (!isOpen) return;
     setError("");
+    setPassword("");
     fetch(`${API_URL}/users`)
       .then(res => (res.ok ? res.json() : []))
       .then(data => setUsers(data))
@@ -17,11 +19,22 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess }) {
 
   if (!isOpen) return null;
 
+  function handleQuickSelect(selectedEmail) {
+    setEmail(selectedEmail);
+    const found = users.find(u => u.email === selectedEmail);
+    if (found) {
+      // Pré-remplit le mot de passe de démo correspondant (vérifié côté serveur via scryptSync)
+      setPassword(found.role === "Admin" ? "admin123" : "staff123");
+    } else {
+      setPassword("");
+    }
+  }
+
   async function handleSubmit() {
     setError("");
     const cleanEmail = email.trim();
-    if (!cleanEmail) {
-      setError("Veuillez entrer une adresse email.");
+    if (!cleanEmail || !password) {
+      setError("Veuillez entrer votre email et votre mot de passe.");
       return;
     }
 
@@ -29,15 +42,16 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess }) {
       const res = await fetch(`${API_URL}/users/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: cleanEmail })
+        body: JSON.stringify({ email: cleanEmail, password })
       });
 
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || "Identifiant incorrect.");
+        setError(data.error || "Email ou mot de passe incorrect.");
         return;
       }
 
+      setPassword("");
       onLoginSuccess(data);
     } catch {
       setError("Erreur de connexion au serveur backend.");
@@ -57,7 +71,7 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess }) {
           </button>
         </div>
         <p className="text-xs text-slate-500">
-          Accès réservé au personnel du restaurant (Admin / Staff).
+          Accès réservé au personnel du restaurant (Admin / Staff). Les mots de passe sont vérifiés par hachage sécurisé (scrypt).
         </p>
 
         <div>
@@ -66,7 +80,7 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess }) {
           </label>
           <select
             value={email}
-            onChange={e => setEmail(e.target.value)}
+            onChange={e => handleQuickSelect(e.target.value)}
             className="w-full p-2 border rounded-lg bg-slate-50 text-sm"
           >
             <option value="">-- Choisir un utilisateur (Démo) --</option>
@@ -90,6 +104,23 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess }) {
             onKeyDown={e => e.key === "Enter" && handleSubmit()}
             className="w-full p-2 border rounded-lg text-sm"
           />
+        </div>
+
+        <div>
+          <label className="block text-xs font-semibold text-slate-600 mb-1">
+            Mot de passe
+          </label>
+          <input
+            type="password"
+            placeholder="••••••••"
+            value={password}
+            onChange={e => setPassword(e.target.value)}
+            onKeyDown={e => e.key === "Enter" && handleSubmit()}
+            className="w-full p-2 border rounded-lg text-sm"
+          />
+          <p className="text-[11px] text-slate-400 mt-1">
+            Démo : <code>admin123</code> (Admin) / <code>staff123</code> (Staff)
+          </p>
         </div>
 
         {error && <div className="text-xs text-red-600 font-medium">{error}</div>}
