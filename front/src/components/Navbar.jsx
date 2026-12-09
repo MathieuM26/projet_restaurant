@@ -6,9 +6,6 @@ export default function Navbar({ activeTab, onSwitchTab, currentUser, onLogout }
       <div className="max-w-6xl mx-auto flex flex-wrap gap-4 justify-between items-center">
         <h1 className="text-xl font-bold flex items-center gap-2">
           🍽️ <span>Le Gourmet</span>
-          <span className="text-xs bg-slate-800 text-amber-400 px-2 py-0.5 rounded font-normal border border-slate-700">
-            React
-          </span>
         </h1>
 
         <div className="flex items-center space-x-2">
