@@ -6,7 +6,7 @@ Application web full-stack de gestion et de réservation de tables pour un resta
 * **Front-end :** **React 18** (Vite + Tailwind CSS) structuré en composants réutilisables.
 * **Back-end :** **Node.js / Express** en **architecture 3-tiers (`Router` + `Validation` $\rightarrow$ `Service` $\rightarrow$ `Repository`)**.
 * **Base de données SQL :** **SQLite** (`back/data/restaurant.sqlite`) avec schéma relationnel et requêtes SQL préparées.
-* **Sécurité :** Validation des entrées avec **`class-validator`**, hachage des mots de passe avec le module natif **`crypto`** (`scryptSync` + sel aléatoire + `timingSafeEqual`), et authentification par **JWT** (`jsonwebtoken` + middleware `Bearer`).
+* **Sécurité :** Validation des entrées avec **`class-validator`**, hachage des mots de passe avec le module natif **`crypto`** (`scryptSync` + sel aléatoire + `timingSafeEqual`), et authentification par **JWT en cookie `HttpOnly`** (`jsonwebtoken` + `cookie-parser` + `authMiddleware`).
 * **Emails transactionnels :** Intégration de l'API **Brevo** (`mail.service.js`) avec aperçu Webmail intégré.
 
 ---

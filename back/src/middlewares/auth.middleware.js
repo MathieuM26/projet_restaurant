@@ -1,27 +1,29 @@
 import jwt from "jsonwebtoken";
 
-// Middleware qui vérifie la présence et la validité du token JWT (Header: Authorization: Bearer <token>)
-export function authenticateToken(req, res, next) {
-  const authHeader = req.headers.authorization;
-  const token = authHeader && authHeader.startsWith("Bearer ")
-    ? authHeader.slice(7).trim()
-    : null;
-
-  if (!token) {
-    return res.status(401).json({ error: "Token d'authentification manquant." });
-  }
-
-  const secret = process.env.JWT_SECRET;
-  if (!secret) {
-    return res.status(500).json({ error: "JWT_SECRET is not configured" });
-  }
-
+// Middleware d'authentification JWT : lit le cookie HttpOnly "token" (ou le header Authorization: Bearer)
+export function authMiddleware(req, res, next) {
   try {
+    const authHeader = req.headers.authorization;
+    const bearerToken = authHeader && authHeader.startsWith("Bearer ")
+      ? authHeader.slice(7).trim()
+      : null;
+
+    const token = req.cookies?.token || bearerToken;
+
+    if (!token) {
+      return res.status(401).json({ error: "Access denied. No token provided." });
+    }
+
+    const secret = process.env.JWT_SECRET;
+    if (!secret) {
+      return res.status(500).json({ error: "JWT_SECRET is not configured" });
+    }
+
     const decoded = jwt.verify(token, secret);
-    req.user = decoded;
+    req.user = decoded; // Attache les infos utilisateur décodées à la requête
     next();
   } catch {
-    return res.status(401).json({ error: "Token invalide ou expiré." });
+    return res.status(401).json({ error: "Invalid token." });
   }
 }
 

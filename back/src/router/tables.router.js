@@ -1,7 +1,7 @@
 import { Router } from "express";
 import tableService from "../services/table.service.js";
 import { validateCreateTable } from "./tables.validation.js";
-import { authenticateToken, requireAdmin } from "../middlewares/auth.middleware.js";
+import { authMiddleware, requireAdmin } from "../middlewares/auth.middleware.js";
 
 const tablesRouter = Router();
 
@@ -20,7 +20,7 @@ tablesRouter.get("/:id", (req, res) => {
 });
 
 // POST /api/tables (Réservé aux administrateurs authentifiés)
-tablesRouter.post("/", authenticateToken, requireAdmin, validateCreateTable, (req, res) => {
+tablesRouter.post("/", authMiddleware, requireAdmin, validateCreateTable, (req, res) => {
   const result = tableService.create(req.body);
   if (result.error) {
     return res.status(result.status).json({ message: result.error });
@@ -29,7 +29,7 @@ tablesRouter.post("/", authenticateToken, requireAdmin, validateCreateTable, (re
 });
 
 // DELETE /api/tables/:id (Réservé aux administrateurs authentifiés)
-tablesRouter.delete("/:id", authenticateToken, requireAdmin, (req, res) => {
+tablesRouter.delete("/:id", authMiddleware, requireAdmin, (req, res) => {
   const deleted = tableService.deleteById(req.params.id);
   if (!deleted) {
     return res.status(404).json({ message: "Table introuvable." });

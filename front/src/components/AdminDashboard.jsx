@@ -20,7 +20,7 @@ export default function AdminDashboard({ currentUser, onUnauthorized }) {
   const loadData = useCallback(async () => {
     try {
       const [resResponse, tablesResponse] = await Promise.all([
-        fetch(`${API_URL}/reservations`, { headers: authHeaders }),
+        fetch(`${API_URL}/reservations`, { headers: authHeaders, credentials: "include" }),
         fetch(`${API_URL}/tables`)
       ]);
       if (resResponse.status === 401) {
@@ -64,6 +64,7 @@ export default function AdminDashboard({ currentUser, onUnauthorized }) {
     const res = await fetch(`${API_URL}/tables`, {
       method: "POST",
       headers: { "Content-Type": "application/json", ...authHeaders },
+      credentials: "include",
       body: JSON.stringify({
         number: newTableNumber.trim(),
         capacity: Number(newTableCapacity)
@@ -86,7 +87,8 @@ export default function AdminDashboard({ currentUser, onUnauthorized }) {
     }
     const res = await fetch(`${API_URL}/tables/${encodeURIComponent(id)}`, {
       method: "DELETE",
-      headers: authHeaders
+      headers: authHeaders,
+      credentials: "include"
     });
     if (res.status === 401) {
       onUnauthorized?.();

@@ -1,21 +1,12 @@
 import { Router } from "express";
 import userService from "../services/user.service.js";
-import { validateCreateUser, validateLogin } from "./user.validation.js";
-import { authenticateToken, requireAdmin } from "../middlewares/auth.middleware.js";
+import { validateCreateUser } from "./user.validation.js";
+import { authMiddleware, requireAdmin } from "../middlewares/auth.middleware.js";
 
 const userRouter = Router();
 
-// POST /api/users/login
-userRouter.post("/login", validateLogin, (req, res) => {
-  const result = userService.authenticate(req.body.email, req.body.password);
-  if (result.error) {
-    return res.status(result.status).json({ error: result.error });
-  }
-  res.status(result.status).json(result.data);
-});
-
-// GET /api/users/me (Profil de l'utilisateur connecté via son token JWT)
-userRouter.get("/me", authenticateToken, (req, res) => {
+// GET /api/users/me (Profil de l'utilisateur connecté via son cookie/token JWT)
+userRouter.get("/me", authMiddleware, (req, res) => {
   const user = userService.getById(req.user.id);
   if (!user) {
     return res.status(404).json({ message: "Utilisateur introuvable." });
@@ -38,7 +29,7 @@ userRouter.get("/:id", (req, res) => {
 });
 
 // POST /api/users (Réservé aux administrateurs authentifiés)
-userRouter.post("/", authenticateToken, requireAdmin, validateCreateUser, (req, res) => {
+userRouter.post("/", authMiddleware, requireAdmin, validateCreateUser, (req, res) => {
   const result = userService.create(req.body);
   if (result.error) {
     return res.status(result.status).json({ error: result.error });
@@ -47,7 +38,7 @@ userRouter.post("/", authenticateToken, requireAdmin, validateCreateUser, (req, 
 });
 
 // DELETE /api/users/:id (Réservé aux administrateurs authentifiés)
-userRouter.delete("/:id", authenticateToken, requireAdmin, (req, res) => {
+userRouter.delete("/:id", authMiddleware, requireAdmin, (req, res) => {
   const deleted = userService.deleteById(req.params.id);
   if (!deleted) {
     return res.status(404).json({ message: "Utilisateur introuvable." });

@@ -39,9 +39,10 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess }) {
     }
 
     try {
-      const res = await fetch(`${API_URL}/users/login`, {
+      const res = await fetch(`${API_URL}/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify({ email: cleanEmail, password })
       });
 

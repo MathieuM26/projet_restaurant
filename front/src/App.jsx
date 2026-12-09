@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { API_URL } from "./constants.js";
 import Navbar from "./components/Navbar.jsx";
 import BookingForm from "./components/BookingForm.jsx";
 import ReservationLookup from "./components/ReservationLookup.jsx";
@@ -35,6 +36,10 @@ export default function App() {
   }
 
   function handleLogout() {
+    fetch(`${API_URL}/login/logout`, {
+      method: "POST",
+      credentials: "include"
+    }).catch(() => {});
     setCurrentUser(null);
     sessionStorage.removeItem("restau_user");
     setActiveTab("client");
