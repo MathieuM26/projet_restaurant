@@ -4,11 +4,12 @@ import {
   validateCreateReservation,
   validateUpdateReservation
 } from "./reservation.validation.js";
+import { authenticateToken } from "../middlewares/auth.middleware.js";
 
 const reservationRouter = Router();
 
-// GET /api/reservations
-reservationRouter.get("/", (req, res) => {
+// GET /api/reservations (Liste complète réservée au personnel authentifié)
+reservationRouter.get("/", authenticateToken, (req, res) => {
   res.status(200).json(reservationService.getAll());
 });
 

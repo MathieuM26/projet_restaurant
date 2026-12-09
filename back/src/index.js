@@ -3,12 +3,14 @@ import cors from "cors";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
+import * as dotenv from "dotenv";
 
 import userRouter from "./router/user.router.js";
 import tablesRouter from "./router/tables.router.js";
 import reservationRouter from "./router/reservation.router.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+dotenv.config({ path: path.join(__dirname, "..", ".env") });
 const FRONT_DIST_DIR = path.join(__dirname, "..", "..", "front", "dist");
 const FRONT_DIR = fs.existsSync(FRONT_DIST_DIR)
   ? FRONT_DIST_DIR
@@ -42,7 +44,7 @@ app.use((err, req, res, next) => {
 });
 
 // Démarrage du serveur
-const PORT = 5000;
+const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
   console.log(`Serveur démarré sur http://localhost:${PORT}`);
 });

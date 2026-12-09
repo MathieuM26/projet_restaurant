@@ -1,3 +1,4 @@
+import jwt from "jsonwebtoken";
 import userRepository from "../repository/userMemory.repository.js";
 import { comparePassword, hashPassword } from "../helpers/crypt.helper.js";
 
@@ -14,13 +15,26 @@ class UserService {
       return { status: 401, error: "Email ou mot de passe incorrect." };
     }
 
+    const secret = process.env.JWT_SECRET;
+    if (!secret) {
+      throw new Error("JWT_SECRET is not configured");
+    }
+
+    // Génération du token JWT signé (valable 7 jours)
+    const token = jwt.sign(
+      { id: user.id, email: user.email, role: user.role },
+      secret,
+      { expiresIn: "7d" }
+    );
+
     return {
       status: 200,
       data: {
         id: user.id,
         name: user.name,
         email: user.email,
-        role: user.role
+        role: user.role,
+        token
       }
     };
   }

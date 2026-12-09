@@ -4,6 +4,8 @@ node_modules/
 Thumbs.db
 .vscode/
 .idea/
+.postman/
+postman/
 .env
 *.sqlite-wal
 *.sqlite-shm

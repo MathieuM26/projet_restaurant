@@ -12,7 +12,8 @@ export default function App() {
   const [currentUser, setCurrentUser] = useState(() => {
     try {
       const saved = sessionStorage.getItem("restau_user");
-      return saved ? JSON.parse(saved) : null;
+      const parsed = saved ? JSON.parse(saved) : null;
+      return parsed && parsed.token ? parsed : null;
     } catch {
       return null;
     }
@@ -55,7 +56,7 @@ export default function App() {
             <ReservationLookup />
           </section>
         ) : (
-          <AdminDashboard currentUser={currentUser} />
+          <AdminDashboard currentUser={currentUser} onUnauthorized={handleLogout} />
         )}
       </main>
 

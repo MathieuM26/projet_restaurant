@@ -6,7 +6,7 @@ Application web full-stack de gestion et de réservation de tables pour un resta
 * **Front-end :** **React 18** (Vite + Tailwind CSS) structuré en composants réutilisables.
 * **Back-end :** **Node.js / Express** en **architecture 3-tiers (`Router` + `Validation` $\rightarrow$ `Service` $\rightarrow$ `Repository`)**.
 * **Base de données SQL :** **SQLite** (`back/data/restaurant.sqlite`) avec schéma relationnel et requêtes SQL préparées.
-* **Sécurité :** Validation des entrées avec **`class-validator`** et hachage des mots de passe avec le module natif **`crypto`** (`scryptSync` + sel aléatoire + `timingSafeEqual`).
+* **Sécurité :** Validation des entrées avec **`class-validator`**, hachage des mots de passe avec le module natif **`crypto`** (`scryptSync` + sel aléatoire + `timingSafeEqual`), et authentification par **JWT** (`jsonwebtoken` + middleware `Bearer`).
 * **Emails transactionnels :** Intégration de l'API **Brevo** (`mail.service.js`) avec aperçu Webmail intégré.
 
 ---
@@ -35,7 +35,14 @@ L'interface React en mode développement s'ouvre sur **`http://localhost:5173`**
 
 ---
 
-## 📧 Configuration de Brevo (Envoi d'emails réels)
+## ⚙️ Variables d'environnement (`dotenv`) & Configuration Brevo
+
+Le backend charge automatiquement les variables d'environnement depuis `back/.env` grâce à la librairie **`dotenv`** (`dotenv.config()` dans `back/src/index.js`). Le fichier `.env` est ignoré par Git (`.gitignore`), tandis que `back/.env.example` sert de modèle versionné.
+
+Variables disponibles :
+* `PORT` : port d'écoute du serveur Express (par défaut `5000`).
+* `JWT_SECRET` : clé secrète utilisée par `jsonwebtoken` pour signer et vérifier les tokens d'authentification (valables `7d`).
+* `BREVO_API_KEY`, `BREVO_SENDER_EMAIL`, `BREVO_SENDER_NAME` : identifiants de l'API transactionnelle Brevo.
 
 Le service [`back/src/services/mail.service.js`](back/src/services/mail.service.js) fonctionne automatiquement dans deux modes :
 1. **Avec clé API Brevo (Envoi réel) :** copiez le fichier `back/.env.example` en `back/.env` et renseignez votre clé `BREVO_API_KEY` et votre adresse `BREVO_SENDER_EMAIL`. Chaque réservation, modification ou annulation envoie un véritable email HTML au client via `https://api.brevo.com/v3/smtp/email`.

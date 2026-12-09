@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { API_URL, translateStatus } from "../constants.js";
 import EditModal from "./EditModal.jsx";
 
-export default function AdminDashboard({ currentUser }) {
+export default function AdminDashboard({ currentUser, onUnauthorized }) {
   const [reservations, setReservations] = useState([]);
   const [tables, setTables] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
@@ -13,23 +13,30 @@ export default function AdminDashboard({ currentUser }) {
   const [newTableCapacity, setNewTableCapacity] = useState("");
 
   const isAdmin = currentUser?.role === "Admin";
+  const authHeaders = currentUser?.token
+    ? { Authorization: `Bearer ${currentUser.token}` }
+    : {};
 
   const loadData = useCallback(async () => {
     try {
       const [resResponse, tablesResponse] = await Promise.all([
-        fetch(`${API_URL}/reservations`),
+        fetch(`${API_URL}/reservations`, { headers: authHeaders }),
         fetch(`${API_URL}/tables`)
       ]);
+      if (resResponse.status === 401) {
+        onUnauthorized?.();
+        return;
+      }
       const [resData, tablesData] = await Promise.all([
         resResponse.json(),
         tablesResponse.json()
       ]);
-      setReservations(resData);
-      setTables(tablesData);
+      setReservations(Array.isArray(resData) ? resData : []);
+      setTables(Array.isArray(tablesData) ? tablesData : []);
     } catch (err) {
       console.error("Erreur lors du chargement des données admin :", err);
     }
-  }, []);
+  }, [currentUser?.token, onUnauthorized]);
 
   // Chargement initial + rafraîchissement automatique toutes les 30 secondes via useEffect
   useEffect(() => {
@@ -54,14 +61,18 @@ export default function AdminDashboard({ currentUser }) {
     e.preventDefault();
     if (!isAdmin) return;
 
-    await fetch(`${API_URL}/tables`, {
+    const res = await fetch(`${API_URL}/tables`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...authHeaders },
       body: JSON.stringify({
         number: newTableNumber.trim(),
         capacity: Number(newTableCapacity)
       })
     });
+    if (res.status === 401) {
+      onUnauthorized?.();
+      return;
+    }
 
     setNewTableNumber("");
     setNewTableCapacity("");
@@ -73,7 +84,14 @@ export default function AdminDashboard({ currentUser }) {
     if (!window.confirm("Êtes-vous sûr de vouloir supprimer cette table ?")) {
       return;
     }
-    await fetch(`${API_URL}/tables/${encodeURIComponent(id)}`, { method: "DELETE" });
+    const res = await fetch(`${API_URL}/tables/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+      headers: authHeaders
+    });
+    if (res.status === 401) {
+      onUnauthorized?.();
+      return;
+    }
     loadData();
   }
 

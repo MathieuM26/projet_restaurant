@@ -1,25 +1,3 @@
-import fs from "fs";
-import path from "path";
-import { fileURLToPath } from "url";
-
-// Chargement automatique du fichier back/.env s'il existe
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ENV_PATH = path.join(__dirname, "..", "..", ".env");
-
-if (fs.existsSync(ENV_PATH)) {
-  const lines = fs.readFileSync(ENV_PATH, "utf-8").split(/\r?\n/);
-  for (const line of lines) {
-    const trimmed = line.trim();
-    if (!trimmed || trimmed.startsWith("#")) continue;
-    const eqIndex = trimmed.indexOf("=");
-    if (eqIndex > 0) {
-      const key = trimmed.slice(0, eqIndex).trim();
-      const val = trimmed.slice(eqIndex + 1).trim().replace(/^["']|["']$/g, "");
-      if (!process.env[key]) process.env[key] = val;
-    }
-  }
-}
-
 function escapeHtml(text) {
   return String(text ?? "")
     .replace(/&/g, "&amp;")
@@ -46,7 +24,8 @@ class MailService {
   }
 
   getPreviewUrl(reservationId) {
-    return `http://localhost:5000/api/reservations/${encodeURIComponent(reservationId)}/email`;
+    const port = process.env.PORT || 5000;
+    return `http://localhost:${port}/api/reservations/${encodeURIComponent(reservationId)}/email`;
   }
 
   sendConfirmationEmail(reservation) {
